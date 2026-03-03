@@ -3,7 +3,8 @@ import { Swords, Users, Trophy, Shield, Flame, Target } from 'lucide-react';
 import { BookingTable } from './components/BookingTable';
 import { ConfirmBookingPage } from './components/ConfirmBookingPage';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
-import heroBg from '../assets/f7c78d7a57d563cc607dc4652b7cecbd629986b3.png';
+
+const heroBg = new URL('../assets/f7c78d7a57d563cc607dc4652b7cecbd629986b3.png', import.meta.url).href;
 
 export type Page = 'home' | 'booking' | 'confirm';
 

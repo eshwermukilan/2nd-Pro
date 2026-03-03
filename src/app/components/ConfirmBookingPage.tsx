@@ -12,19 +12,18 @@ interface Props {
   onHome: () => void;
 }
 
-const FEE_OPTIONS = [20, 30, 40, 50, 100, 200];
-
 const ADMIN_UPI = '9884125476@gpay';
 const ADMIN_NAME = 'Santhosh Kumar';
 const SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbwK6uEAtbKZp-2s--HjR_3cqp7bEP-6EUo0T7Em7IHCKSevEKZhgmdeHiYqzEpD4s9OQw/exec";
+const FEE_OPTIONS = [50, 100, 200];
 export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
-  const [teamName, setTeamName]     = useState('');
+  const [teamName, setTeamName] = useState('');
   const [leaderName, setLeaderName] = useState('');
-  const [phone, setPhone]           = useState('');
+  const [phone, setPhone] = useState('');
   const [selectedFee, setSelectedFee] = useState<number | null>(null);
-  const [submitted, setSubmitted]   = useState(false);
-  const [errors, setErrors]         = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   /* Build UPI deep-link so the QR code opens GPay directly */
   const upiLink = selectedFee
@@ -33,37 +32,41 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!teamName.trim())   e.teamName   = 'Team name is required';
+    if (!teamName.trim()) e.teamName = 'Team name is required';
     if (!leaderName.trim()) e.leaderName = "Leader's name is required";
     if (!/^[6-9]\d{9}$/.test(phone)) e.phone = 'Enter a valid 10-digit Indian mobile number';
-    if (!selectedFee)       e.fee        = 'Please select a fee category';
+    if (!selectedFee) e.fee = 'Please select a fee category';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!validate()) return;
+    if (!validate()) return;
 
-  try {
-    const formData = new FormData();
-    formData.append("leaderName", leaderName);
-    formData.append("phoneNumber", phone);
-    formData.append("entryFee", String(selectedFee));
-    formData.append("mode", booking.players === 1 ? "1v1" : "6v6");
+    try {
+      const modeValue = `${booking.matchType} - ${booking.rulesMode === 'rules' ? 'With Rules' : 'No Rules'}`;
 
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: formData,
-    });
+      const formData = new FormData();
+      formData.append("teamName", teamName);
+      formData.append("leaderName", leaderName);
+      formData.append("phoneNumber", phone);
+      formData.append("entryFee", String(selectedFee));
+      formData.append("matchType", booking.matchType);
+      formData.append("mode", modeValue);
 
-    setSubmitted(true); // success screen
-  } catch (err) {
-    alert("Failed to submit booking. Please try again.");
-    console.error(err);
-  }
-};
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: formData,
+      });
+
+      setSubmitted(true); // show success screen
+    } catch (err) {
+      alert("Failed to submit booking. Please try again.");
+      console.error(err);
+    }
+  };
 
   /* ─── Success screen ─── */
   if (submitted) {
@@ -87,12 +90,12 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
 
           <div className="bg-zinc-900 border border-orange-500/20 rounded-xl p-6 text-left mb-8 space-y-3">
             {[
-              ['Team Name',   teamName],
+              ['Team Name', teamName],
               ['Team Leader', leaderName],
-              ['Phone',       phone],
-              ['Match',       booking.matchType],
-              ['Mode',        booking.rulesMode === 'rules' ? 'With Rules' : 'No Rules'],
-              ['Fee Paid',    `₹${selectedFee}`],
+              ['Phone', phone],
+              ['Match', booking.matchType],
+              ['Mode', booking.rulesMode === 'rules' ? 'With Rules' : 'No Rules'],
+              ['Fee Paid', `₹${selectedFee}`],
             ].map(([label, value], i, arr) => (
               <div
                 key={label}
@@ -103,8 +106,8 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
                   label === 'Mode'
                     ? booking.rulesMode === 'rules' ? 'text-green-400' : 'text-red-400'
                     : label === 'Fee Paid' ? 'text-green-400'
-                    : label === 'Match' ? 'text-orange-400'
-                    : 'text-white'
+                      : label === 'Match' ? 'text-orange-400'
+                        : 'text-white'
                 }>{value}</span>
               </div>
             ))}
@@ -228,14 +231,13 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
                 Select Tournament Fee Category *
               </label>
               <div className="grid grid-cols-3 gap-3">
-                {FEE_OPTIONS.map(fee => (
+                {FEE_OPTIONS.map((fee: number) => (
                   <label
                     key={fee}
-                    className={`relative flex flex-col items-center justify-center cursor-pointer rounded-xl border-2 py-3 px-2 transition-all select-none ${
-                      selectedFee === fee
+                    className={`relative flex flex-col items-center justify-center cursor-pointer rounded-xl border-2 py-3 px-2 transition-all select-none ${selectedFee === fee
                         ? 'border-orange-500 bg-orange-500/15 shadow-lg shadow-orange-500/20'
                         : 'border-zinc-700 bg-zinc-800 hover:border-zinc-500'
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -246,9 +248,8 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
                       className="sr-only"
                     />
                     {/* Radio dot */}
-                    <span className={`w-4 h-4 rounded-full border-2 mb-2 flex items-center justify-center shrink-0 transition-all ${
-                      selectedFee === fee ? 'border-orange-500' : 'border-zinc-500'
-                    }`}>
+                    <span className={`w-4 h-4 rounded-full border-2 mb-2 flex items-center justify-center shrink-0 transition-all ${selectedFee === fee ? 'border-orange-500' : 'border-zinc-500'
+                      }`}>
                       {selectedFee === fee && (
                         <span className="w-2 h-2 rounded-full bg-orange-500 block" />
                       )}
@@ -259,7 +260,7 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
                     >
                       ₹{fee}
                     </span>
-                    {fee === 50  && <span className="text-xs text-yellow-400 mt-0.5">Popular</span>}
+                    {fee === 50 && <span className="text-xs text-yellow-400 mt-0.5">Popular</span>}
                     {fee === 100 && <span className="text-xs text-green-400 mt-0.5">Pro</span>}
                     {fee === 200 && <span className="text-xs text-purple-400 mt-0.5">Elite</span>}
                   </label>
@@ -278,15 +279,15 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
             <div className="flex flex-col sm:flex-row items-center gap-6">
               {/* QR Box */}
               <div className="shrink-0 bg-white p-2 rounded-2xl shadow-2xl shadow-orange-500/30 border-4 border-orange-500 w-[220px] h-[220px] flex items-center justify-center">
-  <img
-    src="/qr.jpeg"
-    alt="Admin UPI QR"
-    className="w-full h-full object-cover rounded-xl"
-    style={{
-      imageRendering: "crisp-edges",
-    }}
-  />
-</div>
+                <img
+                  src="/qr.jpeg"
+                  alt="Admin UPI QR"
+                  className="w-full h-full object-cover rounded-xl"
+                  style={{
+                    imageRendering: "crisp-edges",
+                  }}
+                />
+              </div>
 
               {/* Instructions */}
               <div className="flex-1 space-y-3 text-sm text-center sm:text-left">
