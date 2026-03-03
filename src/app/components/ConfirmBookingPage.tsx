@@ -16,7 +16,7 @@ const ADMIN_UPI = '9884125476@gpay';
 const ADMIN_NAME = 'Santhosh Kumar';
 const SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbwK6uEAtbKZp-2s--HjR_3cqp7bEP-6EUo0T7Em7IHCKSevEKZhgmdeHiYqzEpD4s9OQw/exec";
-const FEE_OPTIONS = [50, 100, 200];
+const FEE_OPTIONS = [20, 30, 40, 50, 100, 200];
 export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
   const [teamName, setTeamName] = useState('');
   const [leaderName, setLeaderName] = useState('');
@@ -235,8 +235,8 @@ export function ConfirmBookingPage({ booking, onBack, onHome }: Props) {
                   <label
                     key={fee}
                     className={`relative flex flex-col items-center justify-center cursor-pointer rounded-xl border-2 py-3 px-2 transition-all select-none ${selectedFee === fee
-                        ? 'border-orange-500 bg-orange-500/15 shadow-lg shadow-orange-500/20'
-                        : 'border-zinc-700 bg-zinc-800 hover:border-zinc-500'
+                      ? 'border-orange-500 bg-orange-500/15 shadow-lg shadow-orange-500/20'
+                      : 'border-zinc-700 bg-zinc-800 hover:border-zinc-500'
                       }`}
                   >
                     <input
